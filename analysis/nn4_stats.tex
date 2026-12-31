@@ -1,0 +1,92 @@
+\clearpage
+\subsection{Ties, reversals and sensitivity to the sampled programs}
+\label{rot:checks}
+
+\lead{Two readouts on the same renderings.}
+We decomposed the strict test in \tref{rot:within} after examining the order gap. We use the two unused replacement digits throughout. For one program in one alphabet, compute
+\[
+  g=\min_{i\in\{x,m,z\}}\left(D_{ii}-\max_{k\ne i} D_{ik}\right).
+\]
+The queried entry wins strictly on all three questions if $g>0$. A tie ($g=0$) means that it shares first place on at least one question and never loses. A reversal ($g<0$) means that another entry has a larger effect for at least one question, even if there is a tie on a different question. These comparisons concern contrasts between edits. A tie can occur even when every next-token choice is unique.
+
+We evaluate $g$ first with the indicator that the inserted digit wins over the full vocabulary. We then repeat the entire calculation with the logit of that digit minus the logit of the correct digit. Both use the same donor assignments, questions and recipient edits. We compare unrounded values and use exact equality for ties. \tref{rot:strict} pairs the two classifications within each rendering.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{\textbf{Three-question outcomes by readout.} Each triplet gives counts out of 432 renderings per checkpoint, recipient design and order. The last two columns count strict margin wins among the renderings classified as ties or reversals by the winner criterion. F fixes both sets of tables and M preserves a one-to-one recipient mapping.}
+\label{rot:strict}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Token winner} & \multicolumn{3}{c}{Logit margin} & \multicolumn{2}{c}{Strict by margin}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(l){10-11}
+Model & Design & Order & Strict & Tie & Reversal & Strict & Tie & Reversal & From tie & From reversal\\
+\midrule
+Qwen 27B & F & QP & 421 & 11 & 0 & 432 & 0 & 0 & 11 & 0\\
+ & F & PQ & 29 & 331 & 72 & 286 & 4 & 142 & 246 & 11\\
+ & M & QP & 421 & 11 & 0 & 432 & 0 & 0 & 11 & 0\\
+ & M & PQ & 22 & 361 & 49 & 276 & 4 & 152 & 250 & 5\\
+\midrule
+Qwen 4B & F & QP & 379 & 49 & 4 & 432 & 0 & 0 & 49 & 4\\
+ & F & PQ & 25 & 332 & 75 & 228 & 2 & 202 & 192 & 11\\
+ & M & QP & 380 & 48 & 4 & 432 & 0 & 0 & 48 & 4\\
+ & M & PQ & 18 & 361 & 53 & 226 & 2 & 204 & 201 & 7\\
+\midrule
+Llama 8B & F & QP & 404 & 26 & 2 & 432 & 0 & 0 & 26 & 2\\
+ & F & PQ & 13 & 351 & 68 & 265 & 4 & 163 & 234 & 18\\
+ & M & QP & 405 & 25 & 2 & 432 & 0 & 0 & 25 & 2\\
+ & M & PQ & 4 & 386 & 42 & 264 & 2 & 166 & 249 & 11\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\FloatBarrier
+
+With packages first ($PQ$) and fixed tables, ties account for 82.1\%, 81.6\% and 83.8\% of failures under the winner criterion in 27B, 4B and Llama, respectively. All nine winner effects are exactly zero on 99, 102 and 131 renderings. Among ties, the margin criterion gives strict wins on 246/331, 192/332 and 234/351 renderings. Thus a tie can conceal a preference for the queried entry. The remaining ties include cases where the margin comparison favors a different entry.
+
+With exits first ($QP$), the margin comparison gives a strict win on all 432 renderings in each design and checkpoint. Reversing the order still reduces consistency when we use scores. This descriptive reanalysis concerns the direction of the effects at the selected sites. It does not establish a minimum size for a score difference or show that the model would return the correct answer.
+
+\clearpage
+\lead{Deleting groups and seeds.}
+The three seed batches each contain six groups of eight programs. We recompute $K$ after omitting one whole group or one whole seed batch, keeping all three alphabets, all questions and both orders paired. The remaining 136 or 96 programs receive equal weight. These post hoc checks assess whether a small subset of the observed programs drives the contrast.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{\textbf{Range of $K$ after each omission.} The endpoints are the smallest and largest retained-sample means over 18 group deletions or three seed deletions. They are descriptive extrema. For the grouped bootstrap intervals on the full sample, see \tref{rot:primary}.}
+\label{rot:omit}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrr@{}}
+\toprule
+& & & \multicolumn{2}{c}{Token winner (pp)} & \multicolumn{2}{c}{Margin (logit units)}\\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Model & Design & Order & Omit group & Omit seed & Omit group & Omit seed\\
+\midrule
+Qwen 27B & F & QP & 92.17--92.82 & 91.97--93.03 & 6.40--6.45 & 6.36--6.48\\
+ & F & PQ & 10.49--11.24 & 10.09--11.52 & 1.39--1.46 & 1.34--1.50\\
+ & M & QP & 92.25--92.88 & 92.04--93.16 & 6.39--6.44 & 6.36--6.46\\
+ & M & PQ & 5.51--6.10 & 5.60--6.16 & 0.98--1.03 & 0.95--1.04\\
+\midrule
+Qwen 4B & F & QP & 71.46--72.73 & 71.96--72.16 & 15.81--16.06 & 15.84--16.05\\
+ & F & PQ & 9.87--10.66 & 9.42--10.72 & 2.74--2.95 & 2.59--3.05\\
+ & M & QP & 71.57--72.84 & 72.01--72.27 & 15.83--16.08 & 15.87--16.06\\
+ & M & PQ & 5.71--6.46 & 4.80--6.99 & 2.14--2.32 & 1.96--2.37\\
+\midrule
+Llama 8B & F & QP & 87.56--88.45 & 87.50--88.30 & 7.13--7.23 & 7.18--7.21\\
+ & F & PQ & 6.60--7.18 & 6.25--8.01 & 0.96--1.01 & 0.95--1.02\\
+ & M & QP & 87.85--88.71 & 87.96--88.59 & 7.21--7.32 & 7.26--7.30\\
+ & M & PQ & 2.27--2.74 & 2.08--2.86 & 0.73--0.78 & 0.71--0.80\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\FloatBarrier
+
+For fixed tables we also recomputed the paired difference $K_{QP}-K_{PQ}$ directly on each retained sample. The ranges for the winner criterion are 80.93--82.14, 61.08--62.62 and 80.45--81.85~pp when deleting one group, and 80.45--82.29, 61.37--62.70 and 80.30--81.92~pp when deleting one seed, in the same model order as \tref{rot:omit}. The ordering survives every deletion at these blocks. These comparisons cannot establish the order of effects at independently optimized sites.
+
+\lead{Audit of the six donor comparisons.}
+The inference files store outcomes for each donor separately. We independently enumerated the nonconstant triples in $\{t,w\}^3$. From each triple with two $t$ entries, we changed exactly one $t$ to $w$. The resulting edges, grouped by the coordinate changed, are
+\[
+\begin{array}{lll}
+x & ttw\to wtw & twt\to wwt\\
+m & ttw\to tww & wtt\to wwt\\
+z & twt\to tww & wtt\to wtw .
+\end{array}
+\]
+The script \texttt{nn4\_stats.py} verifies that these edges agree with the scoring indices and all 17,064 rows of the archived edge summaries, including overlapping subgroups. It regenerates the 144 programs from their seeds and checks their metadata against all 27 merged prediction files. In all $144\times6=864$ program--edge pairs, the package tables differ only at the intended coordinate, the counts of $t,w$ change from $(2,1)$ to $(1,2)$, and the exit table and all eight correct answers agree. Recomputing the pooled matrices directly from donor predictions reproduces every cell under both readouts, designs and orders in all three checkpoints.
+\FloatBarrier

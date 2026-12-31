@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.zip
+*.npz
+*.npy
+*.safetensors
+.env*
+work/
+assets/
+analysis/figures/
+analysis/phase8/
